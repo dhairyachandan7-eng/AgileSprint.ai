@@ -3,63 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgileSprint.ai | Monte Carlo Sprint Risk & Velocity Predictor</title>
+  <title>AgileSprint.ai | Monte Carlo Sprint Forecasting Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
   <!-- Header -->
-  <header class="border-b border-slate-800 bg-slate-900/75 backdrop-blur sticky top-0 z-10">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
           AS
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-white">AgileSprint<span class="text-indigo-400">.ai</span></h1>
-          <p class="text-xs text-slate-400">Monte Carlo Sprint Risk &amp; Velocity Predictor</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AgileSprint<span class="text-indigo-400">.ai</span></h1>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">
+              PM Prototype
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Statistical Monte Carlo Sprint Risk &amp; Capacity Simulator</p>
         </div>
       </div>
-      <span class="text-xs px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
-        5,000-Trial In-Memory Simulation
-      </span>
+      <div class="text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+        Hosted on Render free tier (initial wake-up may take ~30s)
+      </div>
     </div>
   </header>
 
+  <!-- Mobile Quick Summary Banner (Visible only on small screens before form) -->
+  <div class="lg:hidden bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-[65px] z-10">
+    <div class="flex items-center justify-between text-xs">
+      <div>
+        <span class="text-slate-300">Hit Odds:</span>
+        <strong id="mobileProb" class="text-indigo-300 text-sm ml-1">--%</strong>
+      </div>
+      <div>
+        <span class="text-slate-300">Risk:</span>
+        <strong id="mobileRisk" class="text-rose-300 text-sm ml-1">--</strong>
+      </div>
+      <div>
+        <span class="text-slate-300">Safe Scope:</span>
+        <strong id="mobileScope" class="text-emerald-300 text-sm ml-1">-- pts</strong>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
     <!-- Left Input Panel -->
-    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl h-fit">
-      <h2 class="text-base font-semibold text-white mb-1">Sprint Parameters</h2>
-      <p class="text-xs text-slate-400 mb-4">Configure sprint backlog &amp; team capacity to simulate 5,000 outcomes.</p>
+    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-base font-semibold text-white">Sprint Parameters</h2>
+        <button type="button" id="loadSampleBtn"
+          class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition">
+          Load Sample Data
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4">Configure sprint backlog, capacity, and confidence threshold.</p>
 
       <!-- CSV Import Box -->
       <div class="mb-5 p-3.5 rounded-xl bg-slate-950 border border-dashed border-slate-700">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-slate-300">Auto-Import Jira / Linear CSV</span>
-          <a href="/sample-csv" class="text-xs text-indigo-400 hover:text-indigo-300 underline">Download Sample CSV</a>
+          <span class="text-xs font-medium text-slate-200">Sprint History CSV Import</span>
+          <a href="/sample-csv" class="text-xs text-indigo-300 hover:text-indigo-200 underline">Download Sample CSV</a>
         </div>
         <input type="file" id="csvFileInput" accept=".csv"
-          class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
-        <p id="csvStatus" class="text-[11px] text-emerald-400 mt-2 hidden"></p>
+          class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+        <p id="csvStatus" class="text-xs text-emerald-300 mt-2 hidden"></p>
       </div>
 
       <form id="sprintForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Committed Story Points (Planned)</label>
-          <input type="number" id="committed_points" value="44" min="1" step="1" required
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Planned Scope (Pts)</label>
+            <input type="number" id="committed_points" value="44" min="1" step="1" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Target Confidence (%)</label>
+            <select id="target_confidence"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="70">70% Confidence</option>
+              <option value="80" selected>80% Confidence</option>
+              <option value="90">90% Confidence</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Avg Completed Velocity</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Avg Completed Velocity</label>
             <input type="number" id="historical_velocity" value="38" min="1" step="0.1" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Velocity Std Dev (±)</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Velocity Std Dev (±)</label>
             <input type="number" id="velocity_std_dev" value="5" min="0.5" step="0.1" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
@@ -67,12 +107,12 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Sprint Duration (Days)</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Sprint Length (Days)</label>
             <input type="number" id="sprint_days" value="10" min="1" max="30" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Active Contributors</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Active Contributors</label>
             <input type="number" id="team_size" value="5" min="1" max="50" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
@@ -80,16 +120,38 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">External Dependencies</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">External Dependencies</label>
             <input type="number" id="dependencies" value="3" min="0" max="20" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Carryover Debt (Pts)</label>
+            <label class="block text-xs font-medium text-slate-200 mb-1">Carryover Debt (Pts)</label>
             <input type="number" id="carryover_points" value="6" min="0" step="1" required
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
         </div>
+
+        <!-- Editable Model Assumptions -->
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <summary class="text-xs font-medium text-slate-200 cursor-pointer select-none">
+            Editable Model Assumptions (Click to adjust)
+          </summary>
+          <p class="text-[11px] text-slate-300 mt-1.5 mb-3">
+            Heuristic penalties applied on top of historical velocity. Set to 0% if already reflected in your past sprint data.
+          </p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">Penalty / Dependency (%)</label>
+              <input type="number" id="dep_penalty_pct" value="3.5" min="0" max="20" step="0.5"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">Carryover Drag Factor (%)</label>
+              <input type="number" id="carryover_factor_pct" value="50" min="0" max="100" step="5"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+        </details>
 
         <button type="submit"
           class="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition shadow-lg shadow-indigo-600/20">
@@ -103,47 +165,54 @@
       <!-- Top KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p class="text-xs text-slate-400">Completion Probability</p>
+          <p class="text-xs font-medium text-slate-300">Completion Probability</p>
           <p id="kpiProb" class="text-3xl font-bold text-indigo-400 mt-1">--%</p>
-          <p id="kpiTargetNote" class="text-xs text-slate-500 mt-1">Odds of hitting committed scope</p>
+          <p id="kpiTargetNote" class="text-xs text-slate-300 mt-1">Odds of hitting planned scope</p>
         </div>
+
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p class="text-xs text-slate-400">Sprint Risk Score</p>
+          <p class="text-xs font-medium text-slate-300">Sprint Risk Score</p>
           <div class="flex items-baseline gap-2 mt-1">
             <p id="kpiRisk" class="text-3xl font-bold text-rose-400">--</p>
-            <span id="kpiRiskBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-500/10 text-rose-400">--</span>
+            <span id="kpiRiskBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">--</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1">Weighted failure &amp; dependency index</p>
+          <p id="kpiSafeScope" class="text-xs text-slate-300 mt-1">Recommended scope: -- pts</p>
         </div>
+
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p class="text-xs text-slate-400">Adjusted Effective Velocity</p>
+          <p class="text-xs font-medium text-slate-300">Adjusted Effective Velocity</p>
           <p id="kpiEffVel" class="text-3xl font-bold text-emerald-400 mt-1">-- pts</p>
-          <p id="kpiPercentiles" class="text-[11px] text-slate-400 mt-1 whitespace-nowrap">P10: -- | P50: -- | P90: --</p>
+          <p id="kpiPercentiles" class="text-xs text-slate-300 mt-1 whitespace-nowrap">P10: -- | P50: -- | P90: --</p>
         </div>
       </div>
 
       <!-- Monte Carlo Histogram -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-sm font-semibold text-white">Monte Carlo Story Point Distribution (5,000 Simulated Sprints)</h3>
-            <p class="text-xs text-slate-400">Dashed line marks your Committed Story Points target</p>
+            <p id="chartSubtitle" class="text-xs text-slate-300">Numeric scale showing simulated delivery outcomes against your planned target</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-200">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-indigo-500/75 inline-block"></span> Below Target</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500/80 inline-block"></span> Meets Target</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Planned Target</span>
           </div>
         </div>
-        <div class="h-64">
+        <div class="h-72">
           <canvas id="monteCarloChart"></canvas>
         </div>
       </div>
 
-      <!-- Bottlenecks & Mitigations -->
+      <!-- Diagnostics & Scope Recommendations -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h3 class="text-sm font-semibold text-rose-400 mb-3">Detected Sprint Bottlenecks</h3>
-          <ul id="bottleneckList" class="space-y-2.5 text-xs text-slate-300 leading-relaxed"></ul>
+          <h3 class="text-sm font-semibold text-rose-300 mb-3">Forecast Observations</h3>
+          <ul id="bottleneckList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed"></ul>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h3 class="text-sm font-semibold text-emerald-400 mb-3">Recommended Mitigations</h3>
-          <ul id="mitigationList" class="space-y-2.5 text-xs text-slate-300 leading-relaxed"></ul>
+          <h3 class="text-sm font-semibold text-emerald-300 mb-3">Scope &amp; Planning Actions</h3>
+          <ul id="mitigationList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed"></ul>
         </div>
       </div>
     </section>
@@ -151,6 +220,35 @@
 
   <script>
     let chartInstance = null;
+
+    function applyImportedData(data, sourceLabel) {
+      document.getElementById("historical_velocity").value = data.mean_velocity;
+      document.getElementById("velocity_std_dev").value = data.std_dev;
+      if (data.latest_carryover !== null && data.latest_carryover !== undefined) {
+        document.getElementById("carryover_points").value = data.latest_carryover;
+      }
+      if (data.latest_dependencies !== null && data.latest_dependencies !== undefined) {
+        document.getElementById("dependencies").value = data.latest_dependencies;
+      }
+
+      const statusEl = document.getElementById("csvStatus");
+      statusEl.classList.remove("hidden");
+      statusEl.className = "text-xs text-emerald-300 mt-2";
+      let msg = `${sourceLabel}: ${data.sprints_analyzed} sprints (${data.column_used}) -> Avg Completed Speed: ${data.mean_velocity} pts (±${data.std_dev})`;
+      if (data.warning) {
+        msg += ` | Note: ${data.warning}`;
+      }
+      statusEl.textContent = msg;
+      runSimulation();
+    }
+
+    document.getElementById("loadSampleBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/sample-data");
+      const json = await res.json();
+      if (json.status === "success") {
+        applyImportedData(json.data, "Loaded sample sprint history");
+      }
+    });
 
     document.getElementById("csvFileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
@@ -165,13 +263,9 @@
       statusEl.classList.remove("hidden");
 
       if (json.status === "success") {
-        document.getElementById("historical_velocity").value = json.data.mean_velocity;
-        document.getElementById("velocity_std_dev").value = json.data.std_dev;
-        statusEl.className = "text-[11px] text-emerald-400 mt-2";
-        statusEl.textContent = `Loaded ${json.data.sprints_analyzed} sprints (${json.data.column_used}) -> Avg Completed Speed: ${json.data.mean_velocity} pts (±${json.data.std_dev})`;
-        runSimulation();
+        applyImportedData(json.data, "Imported CSV");
       } else {
-        statusEl.className = "text-[11px] text-rose-400 mt-2";
+        statusEl.className = "text-xs text-rose-300 mt-2";
         statusEl.textContent = json.message;
       }
     });
@@ -187,6 +281,9 @@
         team_size: document.getElementById("team_size").value,
         dependencies: document.getElementById("dependencies").value,
         carryover_points: document.getElementById("carryover_points").value,
+        target_confidence: document.getElementById("target_confidence").value,
+        dep_penalty_pct: document.getElementById("dep_penalty_pct").value,
+        carryover_factor_pct: document.getElementById("carryover_factor_pct").value,
       };
 
       const res = await fetch("/api/analyze", {
@@ -198,45 +295,51 @@
       const json = await res.json();
       if (json.status !== "success") return;
 
-      const { kpis, histogram, diagnostics } = json.data;
+      const { kpis, chart, diagnostics } = json.data;
       const committed = Number(kpis.committed_points);
 
-      document.getElementById("kpiProb").textContent = `${kpis.completion_probability}%`;
-      document.getElementById("kpiTargetNote").textContent = `Odds of hitting ${committed} committed pts`;
+      document.getElementById("kpiProb").textContent = kpis.completion_probability_display;
+      document.getElementById("kpiTargetNote").textContent = `Odds of hitting ${committed} planned pts`;
+      document.getElementById("mobileProb").textContent = kpis.completion_probability_display;
 
       const riskEl = document.getElementById("kpiRisk");
       const badgeEl = document.getElementById("kpiRiskBadge");
       riskEl.textContent = `${kpis.risk_score}/100`;
       badgeEl.textContent = kpis.risk_label;
+      document.getElementById("mobileRisk").textContent = `${kpis.risk_score}/100 (${kpis.risk_label})`;
 
-      if (kpis.risk_score >= 70) {
+      if (kpis.risk_label === "High Risk") {
         riskEl.className = "text-3xl font-bold text-rose-400";
-        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-rose-500/10 text-rose-400";
-      } else if (kpis.risk_score >= 40) {
+        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300";
+      } else if (kpis.risk_label === "Moderate Risk") {
         riskEl.className = "text-3xl font-bold text-amber-400";
-        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400";
+        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300";
       } else {
         riskEl.className = "text-3xl font-bold text-emerald-400";
-        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400";
+        badgeEl.className = "text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300";
       }
 
+      document.getElementById("kpiSafeScope").textContent = `Recommended for ${kpis.target_confidence}% odds: ${kpis.recommended_scope} pts`;
+      document.getElementById("mobileScope").textContent = `${kpis.recommended_scope} pts`;
       document.getElementById("kpiEffVel").textContent = `${kpis.effective_velocity} pts`;
       document.getElementById("kpiPercentiles").textContent = `P10: ${kpis.p10} | P50: ${kpis.p50} | P90: ${kpis.p90}`;
+      document.getElementById("chartSubtitle").textContent = `Planned target: ${committed} pts | ${kpis.target_confidence}% confidence capacity: ${kpis.recommended_scope} pts`;
 
-      document.getElementById("bottleneckList").innerHTML = diagnostics.bottlenecks
+      document.getElementById("bottleneckList").innerHTML = diagnostics.observations
         .map(b => `<li class="flex gap-2"><span class="text-rose-400">•</span><span>${b}</span></li>`)
         .join("");
 
-      document.getElementById("mitigationList").innerHTML = diagnostics.mitigations
+      document.getElementById("mitigationList").innerHTML = diagnostics.recommendations
         .map(m => `<li class="flex gap-2"><span class="text-emerald-400">•</span><span>${m}</span></li>`)
         .join("");
 
-      // Find which histogram bin index corresponds to the committed points target
-      let targetBinIndex = histogram.midpoints.findIndex(mid => mid >= committed);
-      if (targetBinIndex === -1) targetBinIndex = histogram.labels.length - 1;
-
-      const barColors = histogram.midpoints.map(mid =>
-        mid >= committed ? "rgba(16, 185, 129, 0.75)" : "rgba(99, 102, 241, 0.65)"
+      const dataPoints = chart.bars.map(b => ({
+        x: b.x,
+        y: b.y,
+        range_label: b.range_label,
+      }));
+      const barColors = chart.bars.map(b =>
+        b.meets_target ? "rgba(16, 185, 129, 0.8)" : "rgba(99, 102, 241, 0.72)"
       );
 
       const ctx = document.getElementById("monteCarloChart").getContext("2d");
@@ -245,33 +348,43 @@
       chartInstance = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: histogram.labels,
           datasets: [{
             label: "Simulated Sprints",
-            data: histogram.counts,
+            data: dataPoints,
             backgroundColor: barColors,
             borderRadius: 4,
+            barPercentage: 0.95,
+            categoryPercentage: 0.95,
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 24, right: 16 } },
           plugins: {
             legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => `Range: ${items[0].raw.range_label}`,
+                label: (item) => `Simulated Sprints: ${item.raw.y} / 5,000`,
+              }
+            },
             annotation: {
+              clip: false,
               annotations: {
                 committedLine: {
                   type: "line",
-                  xMin: targetBinIndex,
-                  xMax: targetBinIndex,
+                  xMin: committed,
+                  xMax: committed,
                   borderColor: "#f43f5e",
                   borderWidth: 2,
                   borderDash: [6, 4],
                   label: {
                     display: true,
-                    content: `Committed: ${committed} pts`,
-                    position: "start",
-                    backgroundColor: "rgba(244, 63, 94, 0.9)",
+                    content: `Target: ${committed} pts`,
+                    position: "end",
+                    yAdjust: -14,
+                    backgroundColor: "rgba(244, 63, 94, 0.95)",
                     color: "#fff",
                     font: { size: 11, weight: "bold" }
                   }
@@ -281,13 +394,16 @@
           },
           scales: {
             x: {
-              title: { display: true, text: "Story Points Completed", color: "#94a3b8", font: { size: 11 } },
-              ticks: { color: "#94a3b8", font: { size: 10 } },
-              grid: { display: false }
+              type: "linear",
+              min: chart.x_min,
+              max: chart.x_max,
+              title: { display: true, text: "Simulated Story Points Completed", color: "#cbd5e1", font: { size: 11 } },
+              ticks: { color: "#cbd5e1", font: { size: 11 }, stepSize: 4 },
+              grid: { color: "rgba(51, 65, 85, 0.35)" }
             },
             y: {
-              title: { display: true, text: "Frequency (Out of 5,000 Trials)", color: "#94a3b8", font: { size: 11 } },
-              ticks: { color: "#94a3b8", font: { size: 10 } },
+              title: { display: true, text: "Frequency (Out of 5,000 Trials)", color: "#cbd5e1", font: { size: 11 } },
+              ticks: { color: "#cbd5e1", font: { size: 11 } },
               grid: { color: "rgba(51, 65, 85, 0.4)" }
             }
           }
